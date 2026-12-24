@@ -1,0 +1,25 @@
+{
+  "name": "steam-cli",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0",
+    "steam-session": "^1.9.4",
+    "steam-user": "^5.3.0",
+    "yaml": "^2.9.1"
+  },
+  "private": true,
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "protobufjs": "7.6.6"
+  },
+  "bin": {
+    "steam-cli": "index.js"
+  }
+}

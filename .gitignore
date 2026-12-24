@@ -1,0 +1,9 @@
+node_modules/
+*.dpapi
+.env
+.env.*
+.npmrc
+*.log
+*.pem
+*.key
+vault-test-*/
