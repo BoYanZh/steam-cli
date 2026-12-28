@@ -92,3 +92,10 @@ test('achievement masks include bit 31 and missing groups, independent of timest
   assert.equal(format({},data,{}).percentage,null)
   assert.throws(()=>format(undefined,data,{}))
 })
+
+test('version flags report package version without login',()=>{
+  const {execFileSync}=require('node:child_process')
+  for(const flag of ['--version','-V'])
+    assert.equal(execFileSync(process.execPath,[require.resolve('./index'),flag],{encoding:'utf8'}).trim(),
+      require('./package.json').version)
+})

@@ -5,6 +5,7 @@ steam-cli recent [-n 1-100]
 steam-cli achievements <AppID> [--summary]
 steam-cli history <SteamID64> [-n 1-100]
 steam-cli send <SteamID64> "message" [--confirm]
+steam-cli --version | -V
 Output: --json (default) or --yaml. Aliases: list, read.`
 
 function options(argv) {
@@ -71,6 +72,7 @@ async function run(user, a) {
 }
 
 async function main(args) {
+  if (args.length===1 && ['--version','-V'].includes(args[0])) return finish(require('./package.json').version)
   if (!args.length || args[0]==='--help') return finish(usage)
   const {action:a,yaml} = options(args)
   yamlOutput = yaml
