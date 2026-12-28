@@ -71,3 +71,24 @@ test('QR is opt-in and prints both the code and URL',async()=>{
   assert.equal(lines[1],url)
   assert.throws(()=>parse(['login','--qr','unexpected']))
 })
+
+test('achievement options validate app IDs and reject extra arguments',()=>{
+  assert.deepEqual(require('./index').options(['achievements','250900','--summary','--yaml']),
+    {yaml:true,action:{cmd:'achievements',appId:250900,summary:true}})
+  for (const id of ['0','-1','4294967296','1a']) assert.throws(()=>parse(['achievements',id]))
+  assert.throws(()=>parse(['achievements','1','--summary','extra']))
+})
+test('achievement masks include bit 31 and missing groups, independent of timestamps',()=>{
+  const {format}=require('./achievements')
+  const stats={1:{bits:{31:{name:'a',display:{name:{schinese:'甲'}}}}},2:{bits:[{name:'b'}]},3:{bits:[{name:'c'}]}}
+  const data={stats:[{stat_id:1,stat_value:2147483648},{stat_id:3,stat_value:1}],
+    achievement_blocks:[{achievement_id:3,unlock_time:[1]}]}
+  const {achievements}=format(stats,data,{appId:7})
+  assert.deepEqual(achievements.map(a=>a.unlocked),[true,false,true])
+  assert.equal(achievements[0].name,'甲')
+  assert.equal(achievements[0].unlockedAt,null)
+  assert.equal(achievements[2].unlockedAt,'1970-01-01T00:00:01.000Z')
+  assert.deepEqual(format(stats,data,{appId:7,summary:true}),{appId:7,unlocked:2,total:3,percentage:66.67})
+  assert.equal(format({},data,{}).percentage,null)
+  assert.throws(()=>format(undefined,data,{}))
+})

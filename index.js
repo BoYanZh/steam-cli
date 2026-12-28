@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 const {spawnSync} = require('node:child_process')
 const usage = `steam-cli login [--qr] | logout | status | chats [-n 1-100]
+steam-cli achievements <AppID> [--summary]
 steam-cli history <SteamID64> [-n 1-100]
 steam-cli send <SteamID64> "message" [--confirm]
 Output: --json (default) or --yaml. Aliases: list, read.`
@@ -29,6 +30,9 @@ function vault(mode, input) {
 }
 
 function parse([cmd,id,value,flag,...extra]) {
+  if (cmd==='achievements' && /^[1-9]\d{0,9}$/.test(id) && Number(id)<=0xffffffff &&
+      (value===undefined || value==='--summary') && flag===undefined)
+    return {cmd,appId:Number(id),summary:value==='--summary'}
   if (cmd==='login' && id==='--qr' && value===undefined) return {cmd,qr:true}
   if (['login','logout','list','status'].includes(cmd) && id === undefined) return {cmd}
   if (/^\d{17}$/.test(id) && BigInt(id)>76561197960265728n && BigInt(id)<=76561202255233023n) {
@@ -42,6 +46,7 @@ function parse([cmd,id,value,flag,...extra]) {
 }
 
 async function run(user, a) {
+  if (a.cmd==='achievements') return require('./achievements').query(user,a)
   if (a.cmd==='status') return {authenticated:true,account:String(user.steamID)}
   if (a.cmd==='list') {
     const result = await user.chat.getActiveFriendMessageSessions()

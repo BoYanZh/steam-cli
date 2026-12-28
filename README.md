@@ -32,3 +32,7 @@ steam-cli send STEAMID64 "Hello" --confirm
 The first send command previews the message. Only the second sends it. Message text may remain in shell history. Output defaults to JSON. Append --yaml for YAML.
 
 The refresh token is encrypted with Windows DPAPI under %LOCALAPPDATA%\steam-dm\session.dpapi. Run `steam-cli logout` to remove this local credential. Other Steam sessions remain active.
+
+## Steam achievements
+
+Use `steam-cli achievements 1172470 --summary --yaml` for personal progress or omit `--summary` for every achievement and UTC unlock times. Replace 1172470 with the Steam AppID (Playnite Steam GameId). A missing timestamp does not imply a locked achievement. The command uses the existing Steam login and steam-user internal protocol. Recheck after dependency upgrades.

@@ -1,6 +1,6 @@
 ---
 name: steam-cli
-description: Use for Steam 好友私信, recent chats, unread counts, history, login status, and explicitly authorized replies on Windows.
+description: Use for Steam 成就、完成度、好友私信, recent chats, unread counts, history, login status, and explicitly authorized replies on Windows.
 ---
 
 # Steam direct messages
@@ -14,3 +14,7 @@ Use steam-cli from PowerShell. Prefer --yaml for concise output or --json for pa
 - Run `steam-cli logout` only on request. It removes the local Windows DPAPI credential, without revoking other sessions.
 
 If the command is unavailable, run node index.js with the same arguments from the repository root.
+
+## Steam achievements
+
+Use `steam-cli achievements 1172470 --summary --yaml` for personal progress or omit `--summary` for every achievement and UTC unlock times. Replace 1172470 with the Steam AppID (Playnite Steam GameId). A missing timestamp does not imply a locked achievement. The command uses the existing Steam login and steam-user internal protocol. Recheck after dependency upgrades.
