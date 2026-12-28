@@ -1,6 +1,6 @@
 ---
 name: steam-cli
-description: Use for Steam 成就、完成度、好友私信, recent chats, unread counts, history, login status, and explicitly authorized replies on Windows.
+description: Use for Steam 最近游玩、成就、完成度、好友私信, recent chats, unread counts, history, login status, and explicitly authorized replies on Windows.
 ---
 
 # Steam direct messages
@@ -18,3 +18,7 @@ If the command is unavailable, run node index.js with the same arguments from th
 ## Steam achievements
 
 Use `steam-cli achievements 1172470 --summary --yaml` for personal progress or omit `--summary` for every achievement and UTC unlock times. Replace 1172470 with the Steam AppID (Playnite Steam GameId). A missing timestamp does not imply a locked achievement. The command uses the existing Steam login and steam-user internal protocol. Recheck after dependency upgrades.
+
+## Recent games
+
+Use `steam-cli recent -n 10 --yaml` for the active Windows Steam account. Omit -n for all recorded apps. Reads LastPlayed from localconfig.vdf without a network request or steam-cli login. Timestamps are UTC, one per app, including demos and tools. This is not a session log. Optional Playnite AgentExport titles are matched by Steam AppID (set PLAYNITE_LIBRARY for a custom snapshot). Missing names are null.

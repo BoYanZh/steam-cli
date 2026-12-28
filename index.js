@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 const {spawnSync} = require('node:child_process')
 const usage = `steam-cli login [--qr] | logout | status | chats [-n 1-100]
+steam-cli recent [-n 1-100]
 steam-cli achievements <AppID> [--summary]
 steam-cli history <SteamID64> [-n 1-100]
 steam-cli send <SteamID64> "message" [--confirm]
@@ -12,11 +13,11 @@ function options(argv) {
   if (yaml || args.at(-1)==='--json') args.pop()
   if (args[0]==='chats') args[0]='list'
   if (args[0]==='history') args[0]='read'
-  const pos = args[0]==='list' ? 1 : args[0]==='read' ? 2 : -1
+  const pos = ['recent','list'].includes(args[0]) ? 1 : args[0]==='read' ? 2 : -1
   if (pos>0 && ['-n','--limit'].includes(args[pos])) {
     if (args.length!==pos+2 || !/^([1-9]\d?|100)$/.test(args[pos+1])) throw Error(usage)
     args.splice(pos,1)
-    if (pos===1) return {yaml, action:{cmd:'list',count:Number(args[1])}}
+    if (pos===1) return {yaml, action:{cmd:args[0],count:Number(args[1])}}
   }
   return {yaml, action:parse(args)}
 }
@@ -34,7 +35,7 @@ function parse([cmd,id,value,flag,...extra]) {
       (value===undefined || value==='--summary') && flag===undefined)
     return {cmd,appId:Number(id),summary:value==='--summary'}
   if (cmd==='login' && id==='--qr' && value===undefined) return {cmd,qr:true}
-  if (['login','logout','list','status'].includes(cmd) && id === undefined) return {cmd}
+  if (['login','logout','list','status','recent'].includes(cmd) && id === undefined) return {cmd}
   if (/^\d{17}$/.test(id) && BigInt(id)>76561197960265728n && BigInt(id)<=76561202255233023n) {
     if (cmd==='read' && flag===undefined && /^([1-9]\d?|100)$/.test(value??'20'))
       return {cmd,id,count:Number(value??20)}
@@ -73,6 +74,7 @@ async function main(args) {
   if (!args.length || args[0]==='--help') return finish(usage)
   const {action:a,yaml} = options(args)
   yamlOutput = yaml
+  if (a.cmd==='recent') return finish(require('./recent').recent(a.count))
   if (a.cmd==='logout') { vault('logout'); return finish({localSessionRemoved:true}) }
   if (a.cmd==='send' && !a.confirmed) return finish(await run(null,a))
   if (a.cmd==='login') {
